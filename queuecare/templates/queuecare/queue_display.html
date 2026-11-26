@@ -1,0 +1,670 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="10">
+
+    <title>QueueCare | Live Queue Display</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        :root {
+            --red: #ed2946;
+            --red-light: #ff536d;
+            --bg: #080b14;
+            --card: #111725;
+            --muted: #9ba5bb;
+            --border: #293247;
+        }
+
+        body {
+            background: var(--bg);
+            color: #f4f5fa;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ANIMATED BACKGROUND */
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 10% 20%, rgba(237,41,70,.19), transparent 30%),
+                radial-gradient(circle at 90% 70%, rgba(157,16,44,.16), transparent 33%),
+                radial-gradient(circle at 50% 100%, rgba(237,41,70,.08), transparent 35%);
+            animation: backgroundGlow 10s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: .4;
+            background-image:
+                radial-gradient(2px 2px at 10% 20%, rgba(255,75,100,.8) 50%, transparent 100%),
+                radial-gradient(2px 2px at 30% 75%, rgba(255,75,100,.6) 50%, transparent 100%),
+                radial-gradient(2px 2px at 55% 35%, rgba(255,75,100,.7) 50%, transparent 100%),
+                radial-gradient(2px 2px at 75% 85%, rgba(255,75,100,.6) 50%, transparent 100%),
+                radial-gradient(2px 2px at 90% 15%, rgba(255,75,100,.7) 50%, transparent 100%);
+            background-size: 350px 350px;
+            animation: particles 20s linear infinite;
+        }
+
+        @keyframes backgroundGlow {
+            from { transform: scale(1); opacity: .55; }
+            to { transform: scale(1.15); opacity: 1; }
+        }
+
+        @keyframes particles {
+            from { background-position: 0 0; }
+            to { background-position: 100px -350px; }
+        }
+
+        @keyframes pulse {
+            50% { opacity: .35; transform: scale(.85); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.035); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.02); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HEADER */
+
+        header {
+            background: rgba(12,17,29,.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: white;
+            padding: 19px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            box-shadow: 0 8px 30px rgba(0,0,0,.25);
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-icon {
+            width: 49px;
+            height: 49px;
+            background: rgba(237,41,70,.15);
+            border: 1px solid rgba(237,41,70,.4);
+            color: #ff536d;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 29px;
+            font-weight: 700;
+            box-shadow: 0 0 22px rgba(237,41,70,.13);
+        }
+
+        header h1 {
+            font-size: 27px;
+            font-weight: 900;
+            letter-spacing: -.8px;
+        }
+
+        header h1 span {
+            color: var(--red-light);
+        }
+
+        header p {
+            margin-top: 5px;
+            color: #aab3c5;
+            font-size: 12px;
+        }
+
+        .live {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(237,41,70,.12);
+            border: 1px solid rgba(237,41,70,.35);
+            color: #ff8194;
+            padding: 11px 18px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1.3px;
+        }
+
+        .live-dot {
+            width: 9px;
+            height: 9px;
+            background: #ff405b;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #ff405b;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* MAIN */
+
+        .container {
+            width: 90%;
+            max-width: 1280px;
+            margin: 38px auto;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+            animation: fadeUp .7s ease both;
+        }
+
+        .intro-tag {
+            display: inline-block;
+            color: #ff7589;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .intro h2 {
+            font-size: 29px;
+            color: #f7f8fc;
+            font-weight: 900;
+        }
+
+        .intro p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 8px;
+            line-height: 1.7;
+        }
+
+        /* NOW SERVING */
+
+        .serving-card {
+            display: grid;
+            grid-template-columns: 34% 66%;
+            background: rgba(17,23,37,.94);
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+            border-radius: 22px;
+            border: 1px solid rgba(255,255,255,.09);
+            box-shadow: 0 15px 45px rgba(0,0,0,.3);
+            min-height: 390px;
+            animation: fadeUp .8s ease both;
+        }
+
+        .serving-image {
+            position: relative;
+            min-height: 390px;
+            background-image:
+                linear-gradient(
+                    to bottom,
+                    rgba(5,7,13,.05),
+                    rgba(5,7,13,.88)
+                ),
+                url("https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=85");
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 28px;
+            overflow: hidden;
+        }
+
+        .serving-image::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(255,255,255,.05);
+            pointer-events: none;
+        }
+
+        .image-caption {
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+        .image-caption h3 {
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 9px;
+        }
+
+        .image-caption p {
+            font-size: 12px;
+            color: #d2d7e3;
+            line-height: 1.8;
+        }
+
+        .serving-content {
+            padding: 40px 35px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-top: 5px solid var(--red);
+            position: relative;
+        }
+
+        .serving-label {
+            display: inline-block;
+            background: rgba(237,41,70,.13);
+            border: 1px solid rgba(237,41,70,.32);
+            color: #ff7186;
+            padding: 10px 19px;
+            border-radius: 25px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1.6px;
+        }
+
+        .token-number {
+            font-size: clamp(75px, 10vw, 112px);
+            line-height: 1.1;
+            font-weight: 900;
+            letter-spacing: -5px;
+            color: #ff405b;
+            margin: 18px 0 10px;
+            text-shadow: 0 0 35px rgba(237,41,70,.32);
+            animation: heartbeat 3s ease-in-out infinite;
+        }
+
+        .patient-name {
+            font-size: 25px;
+            font-weight: 800;
+            color: #f7f8fc;
+            margin-bottom: 13px;
+        }
+
+        .doctor-info {
+            color: #aab3c5;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .serving-status {
+            display: inline-block;
+            margin-top: 18px;
+            background: rgba(34,197,94,.10);
+            border: 1px solid rgba(34,197,94,.25);
+            color: #75e5a4;
+            padding: 10px 17px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* UP NEXT */
+
+        .next-section {
+            margin-top: 40px;
+            animation: fadeUp 1s ease both;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .section-heading h2 {
+            font-size: 24px;
+            color: #f5f6fa;
+            font-weight: 900;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+        }
+
+        .patient-card {
+            position: relative;
+            background: rgba(17,23,37,.95);
+            padding: 26px 18px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+            border-bottom: 3px solid var(--red);
+            box-shadow: 0 8px 25px rgba(0,0,0,.2);
+            transition: .3s ease;
+        }
+
+        .patient-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(237,41,70,.5);
+            box-shadow: 0 14px 30px rgba(237,41,70,.12);
+        }
+
+        .queue-label {
+            display: inline-block;
+            background: rgba(237,41,70,.12);
+            color: #ff7186;
+            border: 1px solid rgba(237,41,70,.22);
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+        }
+
+        .patient-card .number {
+            font-size: 43px;
+            font-weight: 900;
+            color: #ff536d;
+            margin: 16px 0;
+            text-shadow: 0 0 20px rgba(237,41,70,.2);
+        }
+
+        .patient-card p {
+            color: #aab3c5;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        /* EMPTY STATE */
+
+        .empty {
+            background: rgba(17,23,37,.94);
+            padding: 45px 20px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            text-align: center;
+            color: var(--muted);
+            line-height: 1.9;
+        }
+
+        .empty-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: rgba(34,197,94,.12);
+            border: 1px solid rgba(34,197,94,.25);
+            color: #75e5a4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .empty strong {
+            color: #f4f5fa;
+            font-size: 15px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #8792a9;
+            font-size: 11px;
+            line-height: 1.9;
+            border-top: 1px solid rgba(255,255,255,.08);
+            background: rgba(12,17,29,.85);
+            margin-top: 50px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 800px) {
+            .serving-card {
+                grid-template-columns: 1fr;
+            }
+
+            .serving-image {
+                min-height: 230px;
+            }
+
+            .serving-content {
+                padding: 35px 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+
+            .container {
+                width: 92%;
+                margin: 27px auto;
+            }
+
+            .intro h2 {
+                font-size: 24px;
+            }
+
+            .serving-image {
+                min-height: 200px;
+            }
+
+            .image-caption h3 {
+                font-size: 21px;
+            }
+
+            .patient-name {
+                font-size: 21px;
+            }
+
+            .token-number {
+                letter-spacing: -3px;
+            }
+
+            .section-heading h2 {
+                font-size: 21px;
+            }
+
+            .patient-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .patient-card {
+                padding: 21px 10px;
+            }
+
+            .patient-card .number {
+                font-size: 34px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .patient-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            body::before,
+            body::after,
+            .live-dot,
+            .token-number,
+            .intro,
+            .serving-card,
+            .next-section {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-icon">✚</div>
+        <div>
+            <h1>Queue<span>Care</span></h1>
+            <p>Smart Hospital Queue Management System</p>
+        </div>
+    </div>
+
+    <div class="live">
+        <span class="live-dot"></span>
+        LIVE QUEUE
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="intro">
+        <div class="intro-tag">QUEUECARE • HOSPITAL DISPLAY</div>
+        <h2>Patient Queue Display</h2>
+        <p>Please check your token number and get ready when your turn approaches.</p>
+    </div>
+
+    <!-- CURRENTLY SERVING -->
+
+    <section class="serving-card">
+
+        <div class="serving-image">
+            <div class="image-caption">
+                <h3>Your Health Matters</h3>
+                <p>Providing better care with a smarter patient experience.</p>
+            </div>
+        </div>
+
+        <div class="serving-content">
+
+            <div class="serving-label">NOW SERVING</div>
+
+            {% if current_serving %}
+
+                <div class="token-number">
+                    #{{ current_serving.token_number }}
+                </div>
+
+                <div class="patient-name">
+                    {{ current_serving.name }}
+                </div>
+
+                <div class="doctor-info">
+                    Department: {{ current_serving.department }}<br>
+                    Doctor: {{ current_serving.doctor }}
+                </div>
+
+                <div class="serving-status">
+                    ● Patient is being attended
+                </div>
+
+            {% else %}
+
+                <div class="token-number">--</div>
+
+                <div class="patient-name">
+                    No Patient Currently Serving
+                </div>
+
+                <div class="doctor-info">
+                    Please wait. The next patient will be announced shortly.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- UPCOMING PATIENTS -->
+
+    <section class="next-section">
+
+        <div class="section-heading">
+            <h2>Patients Up Next</h2>
+            <span>Upcoming tokens</span>
+        </div>
+
+        {% if next_patients %}
+
+            <div class="patient-grid">
+
+                {% for patient in next_patients %}
+
+                    <div class="patient-card">
+
+                        <div class="queue-label">Up Next</div>
+
+                        <div class="number">
+                            #{{ patient.token_number }}
+                        </div>
+
+                        <p>{{ patient.department }}</p>
+                        <p>{{ patient.doctor }}</p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                <div class="empty-icon">✓</div>
+                <strong>No patients are waiting!</strong>
+                <p>The queue is currently clear.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 QueueCare. All Rights Reserved.</p>
+    <p>This display refreshes automatically every 10 seconds.</p>
+</footer>
+
+</body>
+</html>

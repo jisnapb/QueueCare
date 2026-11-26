@@ -1,0 +1,601 @@
+
+{% extends 'queuecare/base.html' %}
+
+{% block title %}Registration Successful | QueueCare{% endblock %}
+
+{% block extra_css %}
+<style>
+.success-page {
+    max-width: 1000px;
+    margin: 10px auto 35px;
+    position: relative;
+    isolation: isolate;
+}
+
+.success-page::before,
+.success-page::after {
+    content: "";
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: -1;
+    opacity: .22;
+    animation: redGlow 7s ease-in-out infinite alternate;
+}
+
+.success-page::before {
+    background: #ed2946;
+    top: 10%;
+    left: -230px;
+}
+
+.success-page::after {
+    background: #9d102c;
+    bottom: 5%;
+    right: -230px;
+    animation-delay: 2s;
+}
+
+@keyframes redGlow {
+    from { transform: scale(.8); opacity: .12; }
+    to { transform: scale(1.2); opacity: .3; }
+}
+
+.success-card {
+    background: #0d1220;
+    border: 1px solid #252e40;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 65px rgba(0,0,0,.4);
+}
+
+/* HERO */
+.success-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 285px;
+    padding: 38px 25px 75px;
+    text-align: center;
+    color: white;
+    background: linear-gradient(120deg,#100a12,#35101c,#170c17);
+}
+
+.success-hero::before,
+.success-hero::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(237,41,70,.2);
+    border-radius: 50%;
+    animation: circleFloat 9s ease-in-out infinite alternate;
+}
+
+.success-hero::before {
+    width: 280px;
+    height: 280px;
+    left: -100px;
+    top: -160px;
+}
+
+.success-hero::after {
+    width: 360px;
+    height: 360px;
+    right: -120px;
+    bottom: -260px;
+    animation-delay: 2s;
+}
+
+@keyframes circleFloat {
+    to { transform: translate(20px,15px) scale(1.1); }
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.success-animation {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 18px;
+    background: rgba(237,41,70,.13);
+    border: 2px solid #ed2946;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 25px #ed294655, inset 0 0 20px #ed294622;
+    animation: popIn .7s ease, successPulse 2.5s ease-in-out infinite 1s;
+}
+
+.success-animation svg {
+    width: 43px;
+    height: 43px;
+    stroke: #ff526b;
+    stroke-width: 2.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@keyframes successPulse {
+    50% { box-shadow: 0 0 38px #ed294677, inset 0 0 25px #ed294633; }
+}
+
+@keyframes popIn {
+    0% { transform: scale(.4); opacity: 0; }
+    70% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+.success-hero h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+.success-hero p {
+    color: #c5b3bb;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.hero-tag {
+    display: inline-block;
+    margin-top: 17px;
+    padding: 8px 16px;
+    border: 1px solid #ed294666;
+    background: #ed29461c;
+    color: #ff7185;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+/* CONTENT */
+.success-content {
+    padding: 0 38px 35px;
+}
+
+/* TOKEN */
+.token-section {
+    position: relative;
+    max-width: 590px;
+    margin: -43px auto 32px;
+    z-index: 3;
+    background: linear-gradient(145deg,#171d2d,#101624);
+    border: 1px solid #ed294655;
+    border-radius: 19px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(0,0,0,.4), 0 0 25px #ed294615;
+    animation: tokenEnter .8s ease;
+}
+
+@keyframes tokenEnter {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.token-top {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    color: #aab3c5;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.token-top svg {
+    width: 18px;
+    height: 18px;
+    stroke: #ff405b;
+}
+
+.token-number {
+    color: #ff405b;
+    text-shadow: 0 0 20px #ed294655;
+    font-size: 69px;
+    line-height: 1.2;
+    font-weight: 900;
+    letter-spacing: -3px;
+    margin: 8px 0;
+    animation: numberGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes numberGlow {
+    50% { text-shadow: 0 0 30px #ed294688; }
+}
+
+.token-caption {
+    color: #929db2;
+    font-size: 12px;
+}
+
+.token-caption strong {
+    color: #ff526b;
+}
+
+/* DETAILS */
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 19px;
+}
+
+.section-heading h2 {
+    color: #f4f5fa;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.verified-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    background: #ed29461a;
+    border: 1px solid #ed294644;
+    color: #ff7185;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.verified-tag svg {
+    width: 14px;
+    height: 14px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 13px;
+}
+
+.detail-item {
+    background: #141b2a;
+    border: 1px solid #283246;
+    padding: 17px;
+    border-radius: 13px;
+    transition: .3s;
+}
+
+.detail-item:hover {
+    transform: translateY(-4px);
+    border-color: #ed2946;
+    box-shadow: 0 8px 25px #ed29461c;
+    background: #191d2b;
+}
+
+.detail-label {
+    color: #8995ab;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.detail-value {
+    color: #f0f2f8;
+    font-size: 14px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.status-value {
+    color: #ff526b;
+}
+
+/* NEXT STEP */
+.next-step {
+    margin-top: 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    background: linear-gradient(110deg,#21131c,#151b29);
+    border: 1px solid #ed294644;
+    border-radius: 14px;
+    transition: .3s;
+}
+
+.next-step:hover {
+    border-color: #ed2946;
+    box-shadow: 0 5px 22px #ed29461a;
+}
+
+.next-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #ed29461c;
+    color: #ff526b;
+}
+
+.next-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+.next-step h3 {
+    color: #fff;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.next-step p {
+    color: #a3adbf;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* BUTTONS */
+.success-buttons {
+    display: flex;
+    gap: 13px;
+    margin-top: 25px;
+}
+
+.success-buttons a {
+    flex: 1;
+    padding: 15px;
+    border-radius: 11px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .3s;
+}
+
+.track-button {
+    background: #ed2946;
+    color: white;
+    border: 1px solid #ed2946;
+    box-shadow: 0 5px 18px #ed294633;
+}
+
+.track-button:hover {
+    background: #ff405b;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px #ed294655;
+}
+
+.register-button {
+    background: #171e2d;
+    border: 1px solid #39445a;
+    color: #f0f2f8;
+}
+
+.register-button:hover {
+    background: #242b3b;
+    border-color: #ed2946;
+    color: #ff7185;
+    transform: translateY(-3px);
+}
+
+.success-footer {
+    text-align: center;
+    color: #737f94;
+    font-size: 11px;
+    margin-top: 24px;
+}
+
+/* RESPONSIVE */
+@media(max-width:750px) {
+    .details-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .success-content {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+}
+
+@media(max-width:500px) {
+    .success-hero {
+        padding: 30px 16px 70px;
+    }
+
+    .success-hero h1 {
+        font-size: 25px;
+    }
+
+    .success-content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .token-number {
+        font-size: 57px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .detail-item {
+        padding: 12px;
+    }
+
+    .detail-value {
+        font-size: 12px;
+    }
+
+    .success-buttons {
+        flex-direction: column;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .success-page::before,
+    .success-page::after,
+    .success-animation,
+    .token-number,
+    .token-section,
+    .success-hero::before,
+    .success-hero::after {
+        animation: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-page">
+
+    <div class="success-card">
+
+        <div class="success-hero">
+            <div class="hero-content">
+
+                <div class="success-animation">
+                    <svg viewBox="0 0 24 24">
+                        <path d="m5 12 4 4L19 6"/>
+                    </svg>
+                </div>
+
+                <h1>You're All Set!</h1>
+
+                <p>
+                    Patient registration completed successfully.
+                    Your QueueCare token has been generated.
+                </p>
+
+                <div class="hero-tag">
+                    REGISTRATION CONFIRMED
+                </div>
+
+            </div>
+        </div>
+
+        <div class="success-content">
+
+            <div class="token-section">
+
+                <div class="token-top">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="16" rx="3"/>
+                        <path d="M8 9h8M8 13h5"/>
+                    </svg>
+                    YOUR QUEUE TOKEN
+                </div>
+
+                <div class="token-number">
+                    #{{ patient.token_number }}
+                </div>
+
+                <div class="token-caption">
+                    Keep this number safe for your hospital visit.
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+                <h2>Patient Details</h2>
+
+                <div class="verified-tag">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5">
+                        <path d="m5 12 4 4L19 6"/>
+                    </svg>
+                    REGISTERED
+                </div>
+            </div>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <div class="detail-label">Patient Name</div>
+                    <div class="detail-value">{{ patient.name }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Age</div>
+                    <div class="detail-value">{{ patient.age }} Years</div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Phone Number</div>
+                    <div class="detail-value">{{ patient.phone }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value">{{ patient.department }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Assigned Doctor</div>
+                    <div class="detail-value">{{ patient.doctor }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Registration Date</div>
+                    <div class="detail-value">{{ patient.token_date }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Current Status</div>
+                    <div class="detail-value status-value">
+                        {{ patient.status }}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="next-step">
+
+                <div class="next-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <h3>What's Next?</h3>
+                    <p>
+                        Use Track Your Token to check your queue position
+                        and patient status. Please wait until your turn
+                        is announced.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="success-buttons">
+
+                <a href="{% url 'track_patient' %}"
+                   class="track-button">
+                    Track My Token →
+                </a>
+
+                <a href="{% url 'register_patient' %}"
+                   class="register-button">
+                    + New Registration
+                </a>
+
+            </div>
+
+            <div class="success-footer">
+                QueueCare · Smart Hospital Queue Management System
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

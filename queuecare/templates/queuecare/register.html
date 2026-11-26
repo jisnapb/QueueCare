@@ -1,0 +1,764 @@
+
+{% extends 'queuecare/base.html' %}
+
+{% block title %}Patient Registration | QueueCare{% endblock %}
+
+{% block extra_css %}
+<style>
+.registration-page {
+    padding-bottom: 25px;
+    animation: pageEnter .7s ease both;
+}
+
+.registration-page .page-title {
+    margin-bottom: 25px;
+}
+
+.registration-page .page-title h2 {
+    color: #ffffff;
+}
+
+.registration-page .page-title p {
+    color: #aab2c5;
+}
+
+.registration-wrapper {
+    display: grid;
+    grid-template-columns: 1.3fr .9fr;
+    gap: 25px;
+    align-items: stretch;
+}
+
+/* REGISTRATION FORM CARD */
+
+.registration-card {
+    background: linear-gradient(145deg, #111725, #0c111d);
+    padding: 35px;
+    border-radius: 20px;
+    border: 1px solid #293246;
+    box-shadow: 0 15px 40px rgba(0,0,0,.3);
+    transition: .3s;
+}
+
+.registration-card:hover {
+    border-color: #ed294655;
+}
+
+.registration-heading {
+    margin-bottom: 30px;
+}
+
+.heading-icon {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    background: #ed29461c;
+    color: #ff5268;
+    border: 1px solid #ed294644;
+    border-radius: 15px;
+    margin-bottom: 18px;
+    box-shadow: 0 0 20px #ed29461c;
+}
+
+.heading-icon svg {
+    width: 27px;
+    height: 27px;
+}
+
+.registration-heading h2 {
+    color: #ffffff;
+    font-size: 27px;
+    margin-bottom: 9px;
+    font-weight: 800;
+}
+
+.registration-heading p {
+    color: #9ba5bb;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* FORM GRID */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+}
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #e5e9f2;
+    margin-bottom: 9px;
+}
+
+.required {
+    color: #ff5268;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 14px 13px;
+    border: 1px solid #30394d;
+    border-radius: 10px;
+    outline: none;
+    font-size: 13px;
+    background: #090e18;
+    color: #f1f4fb;
+    transition: .25s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #ed2946;
+    background: #0d1220;
+    box-shadow: 0 0 0 4px #ed29461c;
+}
+
+.form-group input::placeholder {
+    color: #778197;
+}
+
+.form-group select option {
+    background: #111725;
+    color: #ffffff;
+}
+
+/* SUBMIT BUTTON */
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #ed2946, #c91835);
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .3s;
+    margin-top: 5px;
+    box-shadow: 0 5px 20px #ed294633;
+}
+
+.submit-btn:hover {
+    background: linear-gradient(110deg, #ff405b, #ed2946);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px #ed294655;
+}
+
+.submit-btn:active {
+    transform: scale(.98);
+}
+
+/* ERROR BOX */
+
+.error-box {
+    background: #3a111b;
+    border: 1px solid #a72c43;
+    color: #ffb5c0;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.error-box strong {
+    color: #ff6479;
+}
+
+.error-box p {
+    margin-top: 5px;
+}
+
+/* HOSPITAL IMAGE PANEL */
+
+.registration-side {
+    position: relative;
+    min-height: 590px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #111725;
+    border: 1px solid #30394d;
+    box-shadow: 0 15px 40px rgba(0,0,0,.3);
+}
+
+.registration-side img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .8s ease;
+}
+
+.registration-side:hover img {
+    transform: scale(1.045);
+}
+
+.side-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(5,7,13,.25) 0%,
+        rgba(5,7,13,.48) 35%,
+        rgba(5,7,13,.97) 100%
+    );
+}
+
+.registration-side::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid #ed294633;
+    border-radius: 20px;
+    pointer-events: none;
+}
+
+.side-content {
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    bottom: 30px;
+    color: white;
+    z-index: 2;
+}
+
+.side-label {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid #ff526866;
+    background: #ed294629;
+    border-radius: 20px;
+    color: #ff7184;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 17px;
+}
+
+.side-content h2 {
+    font-size: 28px;
+    line-height: 1.3;
+    margin-bottom: 13px;
+    color: #ffffff;
+}
+
+.side-content > p {
+    color: #d0d6e3;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 22px;
+}
+
+.side-points {
+    display: grid;
+    gap: 12px;
+}
+
+.side-point {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #f1f4fb;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.side-check {
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: #ed294633;
+    border: 1px solid #ff526866;
+    display: grid;
+    place-items: center;
+    color: #ff7184;
+    flex-shrink: 0;
+}
+
+/* TOP INFORMATION CARD */
+
+.image-info-card {
+    position: absolute;
+    top: 24px;
+    left: 22px;
+    right: 22px;
+    z-index: 3;
+    background: rgba(13,18,32,.88);
+    border: 1px solid #ed294655;
+    backdrop-filter: blur(14px);
+    padding: 15px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 25px #0005;
+}
+
+.info-symbol {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: #ed294626;
+    color: #ff5268;
+    border: 1px solid #ed294644;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.info-symbol svg {
+    width: 22px;
+    height: 22px;
+}
+
+.image-info-card strong {
+    display: block;
+    color: #ffffff;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.image-info-card small {
+    display: block;
+    color: #aab2c5;
+    font-size: 11px;
+}
+
+/* ANIMATION */
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 950px) {
+    .registration-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .registration-side {
+        min-height: 500px;
+    }
+}
+
+@media(max-width: 600px) {
+    .registration-card {
+        padding: 23px 18px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .registration-heading h2 {
+        font-size: 23px;
+    }
+
+    .registration-side {
+        min-height: 490px;
+    }
+
+    .side-content {
+        left: 22px;
+        right: 22px;
+        bottom: 23px;
+    }
+
+    .side-content h2 {
+        font-size: 24px;
+    }
+}
+
+
+/* ==================================
+   QUEUECARE PREMIUM ANIMATED BACKGROUND
+================================== */
+
+body {
+    background: #07080d !important;
+    overflow-x: hidden;
+}
+
+/* Main animated red glow layer */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -30%;
+    z-index: 0;
+    pointer-events: none;
+
+    background:
+        radial-gradient(ellipse at 15% 30%,
+            rgba(255, 20, 60, .25), transparent 30%),
+        radial-gradient(ellipse at 80% 65%,
+            rgba(180, 0, 40, .24), transparent 32%),
+        radial-gradient(ellipse at 50% 10%,
+            rgba(255, 45, 75, .13), transparent 28%);
+
+    filter: blur(35px);
+    animation: premiumGlow 12s ease-in-out infinite alternate;
+}
+
+/* Floating red particle effect */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+
+    background-image:
+        radial-gradient(circle, #ff5268 1.5px, transparent 2px),
+        radial-gradient(circle, #ed2946 1px, transparent 2px),
+        radial-gradient(circle, #ff8a9a 1px, transparent 2px),
+        radial-gradient(circle, #a9102d 1.5px, transparent 2px);
+
+    background-size:
+        150px 150px,
+        210px 210px,
+        270px 270px,
+        190px 190px;
+
+    background-position:
+        10px 20px,
+        70px 100px,
+        130px 40px,
+        40px 160px;
+
+    opacity: .35;
+    animation: floatingParticles 22s linear infinite;
+}
+
+/* Keep website content above background */
+.navbar,
+.page-container,
+footer {
+    position: relative;
+    z-index: 1;
+}
+
+.registration-page {
+    position: relative;
+    z-index: 1;
+}
+
+/* Glow movement */
+@keyframes premiumGlow {
+    0% {
+        transform: translate(-5%, -3%) scale(1);
+    }
+
+    50% {
+        transform: translate(4%, 3%) scale(1.12);
+    }
+
+    100% {
+        transform: translate(-2%, 5%) scale(1.05);
+    }
+}
+
+/* Particle movement */
+@keyframes floatingParticles {
+    from {
+        background-position:
+            10px 20px,
+            70px 100px,
+            130px 40px,
+            40px 160px;
+    }
+
+    to {
+        background-position:
+            10px -500px,
+            70px -400px,
+            130px -600px,
+            40px -450px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    body::after {
+        animation: none;
+    }
+}
+
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="registration-page">
+
+    <div class="page-title">
+        <h2>Patient Registration</h2>
+        <p>Enter patient details to generate a hospital token.</p>
+    </div>
+
+    <div class="registration-wrapper">
+
+        <!-- REGISTRATION FORM -->
+
+        <div class="registration-card">
+
+            <div class="registration-heading">
+
+                <div class="heading-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M2 21v-2a7 7 0 0 1 14 0v2"/>
+                        <path d="M19 8v6M16 11h6"/>
+                    </svg>
+                </div>
+
+                <h2>Register Patient</h2>
+                <p>Fill in the information below to get your token.</p>
+
+            </div>
+
+            {% if errors %}
+            <div class="error-box">
+                <strong>Please check the following:</strong>
+
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>
+                            Patient Name <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Enter patient name"
+                            value="{{ form_data.name|default:'' }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Age <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            name="age"
+                            placeholder="Enter age"
+                            min="1"
+                            max="120"
+                            value="{{ form_data.age|default:'' }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Phone Number <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="tel"
+                            name="phone"
+                            placeholder="Enter phone number"
+                            maxlength="15"
+                            value="{{ form_data.phone|default:'' }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Department <span class="required">*</span>
+                        </label>
+
+                        <select name="department" id="department" required>
+                            <option value="">Select Department</option>
+
+                            {% for value, label in departments %}
+                            <option value="{{ value }}"
+                                {% if form_data.department == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Select Doctor <span class="required">*</span>
+                    </label>
+
+                    <select name="doctor" id="doctor" required>
+                        <option value="">Select Doctor</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Generate Patient Token →
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- IMAGE AND INFORMATION PANEL -->
+
+        <div class="registration-side">
+
+            <img
+                src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=85"
+                alt="Doctor providing healthcare consultation"
+            >
+
+            <div class="side-overlay"></div>
+
+            <div class="image-info-card">
+
+                <div class="info-symbol">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <strong>Welcome to QueueCare</strong>
+                    <small>Simple and organized patient management</small>
+                </div>
+
+            </div>
+
+            <div class="side-content">
+
+                <div class="side-label">
+                    SMART HEALTHCARE EXPERIENCE
+                </div>
+
+                <h2>Your Health,<br>Our Priority.</h2>
+
+                <p>
+                    Register digitally, receive your token and
+                    track your hospital queue with ease.
+                    A smarter way to make hospital visits organized.
+                </p>
+
+                <div class="side-points">
+
+                    <div class="side-point">
+                        <span class="side-check">✓</span>
+                        Easy Patient Registration
+                    </div>
+
+                    <div class="side-point">
+                        <span class="side-check">✓</span>
+                        Digital Token Generation
+                    </div>
+
+                    <div class="side-point">
+                        <span class="side-check">✓</span>
+                        Simple Queue Tracking
+                    </div>
+
+                    <div class="side-point">
+                        <span class="side-check">✓</span>
+                        Better Patient Experience
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{{ doctor_list|json_script:"doctor-data" }}
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    const doctorData = JSON.parse(
+        document.getElementById("doctor-data").textContent
+    );
+
+    const departmentSelect = document.getElementById("department");
+    const doctorSelect = document.getElementById("doctor");
+
+    const previousDoctor = "{{ form_data.doctor|escapejs }}";
+
+    function updateDoctors() {
+
+        const selectedDepartment = departmentSelect.value;
+
+        doctorSelect.innerHTML =
+            '<option value="">Select Doctor</option>';
+
+        if (doctorData[selectedDepartment]) {
+
+            doctorData[selectedDepartment].forEach(function(doctor) {
+
+                const option = document.createElement("option");
+
+                option.value = doctor;
+                option.textContent = doctor;
+
+                if (doctor === previousDoctor) {
+                    option.selected = true;
+                }
+
+                doctorSelect.appendChild(option);
+
+            });
+
+        }
+
+    }
+
+    departmentSelect.addEventListener("change", function() {
+        updateDoctors();
+    });
+
+    updateDoctors();
+</script>
+{% endblock %}
